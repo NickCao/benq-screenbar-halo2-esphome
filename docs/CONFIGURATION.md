@@ -20,11 +20,11 @@ Native OTA requires encryption, inheriting `api.encryption.key`. There is no `ot
 
 ## Encrypted OTA migration
 
-ESPHome 2026.9.0 or newer is required; the Podman wrapper pins 2026.9.0. A USB install can enable encrypted OTA directly. After installation, both the firmware and uploader require encrypted native OTA transfers. See [ESPHome's OTA encryption documentation](https://esphome.io/components/ota/esphome/#encryption).
+Encrypted OTA requires ESPHome 2026.9.0 or newer. The Podman wrapper pins 2026.11.0. A USB install can enable encrypted OTA directly. After installation, both the firmware and uploader require encrypted native OTA transfers. See [ESPHome's OTA encryption documentation](https://esphome.io/components/ota/esphome/#encryption).
 
 An existing device running older, password-based firmware needs either that USB install or ESPHome's two-step network migration:
 
-1. Temporarily retain the old `password: !secret ota_password` in the common package's OTA block instead of `encryption:`. Keep the API key unchanged, build with ESPHome 2026.9.0, and upload using the old OTA password. This first upload is authenticated but unencrypted. The resulting firmware offers encrypted OTA alongside the old protocol.
+1. Temporarily retain the old `password: !secret ota_password` in the common package's OTA block instead of `encryption:`. Keep the API key unchanged, build with ESPHome, and upload using the old OTA password. This first upload is authenticated but unencrypted. The resulting firmware offers encrypted OTA alongside the old protocol.
 2. Restore the committed `encryption:` block, remove the OTA `password:` line, and build/upload again. This upload is encrypted, and the resulting firmware requires encryption. The startup log should report `Encryption: required`.
 
 Keep the old OTA password in your local `secrets.yaml` until migration succeeds; it can then be removed. Do not regenerate the API key during the migration. Losing or changing that key requires a recovery install, such as USB, before encrypted OTA will work again.
