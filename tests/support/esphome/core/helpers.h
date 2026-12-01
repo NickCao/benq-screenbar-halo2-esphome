@@ -3,7 +3,6 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
-#include <string>
 
 namespace esphome {
 using std::bit_cast;
@@ -32,5 +31,11 @@ inline uint16_t crc16be(const uint8_t *data, size_t length, uint16_t crc, uint16
   return crc;
 }
 
-inline std::string format_hex_pretty(const uint8_t *, size_t) { return {}; }
+constexpr size_t format_hex_pretty_size(size_t byte_count) { return byte_count * 3; }
+
+template<size_t N> inline char *format_hex_pretty_to(char (&buffer)[N], const uint8_t *, size_t, char = ':') {
+  static_assert(N >= 3, "Buffer must hold at least one hex byte");
+  buffer[0] = '\0';
+  return buffer;
+}
 }  // namespace esphome

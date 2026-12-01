@@ -1,5 +1,10 @@
 #pragma once
 
+// Compile the debug and verbose log paths in the native tests.
+#define ESPHOME_LOG_LEVEL_DEBUG 5
+#define ESPHOME_LOG_LEVEL_VERBOSE 6
+#define ESPHOME_LOG_LEVEL ESPHOME_LOG_LEVEL_VERBOSE
+
 namespace halo2_test {
 // Keep arguments evaluated so native -Werror also checks production log sites.
 template<typename... Args> void log(Args &&...) {}
