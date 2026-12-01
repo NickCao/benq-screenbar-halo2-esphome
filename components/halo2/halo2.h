@@ -4,7 +4,6 @@
 #include "esphome/core/component.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/preferences.h"
-#include "esphome/components/button/button.h"
 #include "esphome/components/light/light_output.h"
 #include "esphome/components/number/number.h"
 #include "esphome/components/select/select.h"
@@ -178,38 +177,6 @@ class Halo2BrightnessNumber : public number::Number, public Parented<Halo2> {
  protected:
   void control(float value) override { parent_->control_brightness(section_, value); }
   Section section_;
-};
-
-class Halo2UltrasonicSelect : public select::Select, public Parented<Halo2> {
- public:
-  using Parented<Halo2>::Parented;
-
- protected:
-  void control(size_t index) override { parent_->control_ultrasonic(index); }
-};
-
-class Halo2SectionSelect : public select::Select, public Parented<Halo2> {
- public:
-  using Parented<Halo2>::Parented;
-
- protected:
-  void control(size_t index) override { parent_->control_selection(index); }
-};
-
-class Halo2DiscoverButton : public button::Button, public Parented<Halo2> {
- public:
-  using Parented<Halo2>::Parented;
-
- protected:
-  void press_action() override { parent_->start_discovery(); }
-};
-
-class Halo2AutoButton : public button::Button, public Parented<Halo2> {
- public:
-  using Parented<Halo2>::Parented;
-
- protected:
-  void press_action() override { parent_->start_auto_brightness(); }
 };
 
 }  // namespace esphome::halo2

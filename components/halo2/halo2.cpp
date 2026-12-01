@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <array>
 #include <cinttypes>
-#include <type_traits>
 #include "esphome/core/application.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
@@ -178,14 +177,10 @@ void Halo2::process_discovery_() {
   const uint32_t previous_count = radio_.capture_count();
   const bool found = radio_.poll_address(address, received);
   if (radio_.capture_count() != previous_count) {
-#if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_VERBOSE
-    const auto &data = radio_.capture_data();
-    char hex[format_hex_pretty_size(std::tuple_size<std::decay_t<decltype(data)>>::value)];
-    ESP_LOGV(TAG, "Discovery RX: %s", format_hex_pretty_to(hex, data.data(), data.size()));
-#endif
+    ESP_LOGV_HEX(TAG, radio_.capture_data().data(), radio_.capture_data().size(), LR1121Radio::Capture{}.size(),
+                 "Discovery RX: %s");
   }
   if (found) {
-    const auto &state = received.state;
     const uint8_t channel = radio_.channel();
     Candidate *candidate = nullptr;
     for (auto &entry : candidates_) {
@@ -203,6 +198,7 @@ void Halo2::process_discovery_() {
     ESP_LOGI(TAG, "Discovery candidate %02X:%02X:%02X:%02X at %u MHz: %u/%u CRC-valid captures", address[0], address[1],
              address[2], address[3], protocol::RADIO_BASE_FREQUENCY_MHZ + channel, candidate->count,
              DISCOVERY_REQUIRED_CAPTURES);
+    [[maybe_unused]] const auto &state = received.state;
     ESP_LOGD(TAG, "Captured state: front %u%%, rear %u%%, %u K, mode %u/%u", state.front_brightness,
              state.back_brightness, state.color_temperature, state.selected(Section::FRONT),
              state.selected(Section::BACK));
@@ -355,16 +351,16 @@ void Halo2::receive_packet_() {
   const uint32_t previous_rx_count = radio_.rx_count();
   const bool received_state = radio_.poll(received);
   if (radio_.rx_count() != previous_rx_count) {
-#if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_DEBUG
+#ifdef ESPHOME_LOG_HAS_DEBUG
     const auto &frame = radio_.rx_frame();
     // Read header bytes directly so rejected packets still show their actual
     // command and control bits. State validation must not filter diagnostics.
     const uint8_t pcf = static_cast<uint8_t>((frame[0] << 1U) | (frame[1] >> 7U));
     const uint8_t command = static_cast<uint8_t>((frame[1] << 1U) | (frame[2] >> 7U));
     const uint8_t control = static_cast<uint8_t>((frame[2] << 1U) | (frame[3] >> 7U));
-    char hex[format_hex_pretty_size(std::tuple_size<std::decay_t<decltype(frame)>>::value)];
-    ESP_LOGD(TAG, "RX air frame: %s, PCF %02X, command %02X, control %02X, decoded %s",
-             format_hex_pretty_to(hex, frame.data(), frame.size()), pcf, command, control, YESNO(received_state));
+    ESP_LOGD_HEX(TAG, frame.data(), frame.size(), protocol::AIR_FRAME_SIZE,
+                 "RX air frame: PCF %02X, command %02X, control %02X, decoded %s, bytes %s", pcf, command, control,
+                 YESNO(received_state));
 #endif
   }
   if (!received_state) {
@@ -383,7 +379,7 @@ void Halo2::receive_packet_() {
       status_poll_.on_reply(received.pcf & protocol::PCF_PID_MASK, received.command == Command::STATUS, millis());
   if (reply != StatusPoll::Reply::STATE || light_->transitioning()) return;
   apply_received_(received);
-  const auto &state = received.state;
+  [[maybe_unused]] const auto &state = received.state;
   ESP_LOGD(TAG, "Lamp status: power %s, mode %u/%u, front %u%%, back %u%%, %u K, ultrasonic %s, timeout %u min",
            ONOFF(state.power), state.selected(Section::FRONT), state.selected(Section::BACK), state.front_brightness,
            state.back_brightness, state.color_temperature, ONOFF(state.ultrasonic_enabled),

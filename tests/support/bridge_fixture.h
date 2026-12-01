@@ -148,8 +148,7 @@ class BridgeFixture {
   Halo2Light master_output{&bridge};
   esphome::light::LightState master{&master_output};
   Halo2BrightnessNumber front_brightness{&bridge, Section::FRONT}, back_brightness{&bridge, Section::BACK};
-  Halo2UltrasonicSelect ultrasonic{&bridge};
-  Halo2SectionSelect sections{&bridge};
+  esphome::select::Select ultrasonic, sections;
   esphome::text_sensor::TextSensor status, address;
 };
 }  // namespace halo2_test

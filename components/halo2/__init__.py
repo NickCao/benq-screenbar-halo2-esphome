@@ -23,10 +23,6 @@ Halo2 = halo2_ns.class_("Halo2", cg.PollingComponent)
 Halo2Light = halo2_ns.class_("Halo2Light", light.LightOutput)
 Halo2BrightnessNumber = halo2_ns.class_("Halo2BrightnessNumber", number.Number)
 Section = halo2_ns.enum("Section", is_class=True)
-Halo2UltrasonicSelect = halo2_ns.class_("Halo2UltrasonicSelect", select.Select)
-Halo2SectionSelect = halo2_ns.class_("Halo2SectionSelect", select.Select)
-Halo2DiscoverButton = halo2_ns.class_("Halo2DiscoverButton", button.Button)
-Halo2AutoButton = halo2_ns.class_("Halo2AutoButton", button.Button)
 
 LIGHT_SCHEMA = light.light_schema(
     Halo2Light,
@@ -66,11 +62,11 @@ BASE_SCHEMA = cv.Schema(
             entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
         ),
         cv.Optional("discover_button"): button.button_schema(
-            Halo2DiscoverButton, entity_category=ENTITY_CATEGORY_CONFIG,
+            button.ApplyButton, entity_category=ENTITY_CATEGORY_CONFIG,
             icon="mdi:radar",
         ),
         cv.Optional("auto_button"): button.button_schema(
-            Halo2AutoButton, icon="mdi:brightness-auto",
+            button.ApplyButton, icon="mdi:brightness-auto",
         ),
         cv.Optional("status_poll_interval", default="5s"): cv.All(
             cv.positive_time_period_milliseconds,
@@ -87,12 +83,12 @@ BASE_SCHEMA = cv.Schema(
         cv.Required("front_brightness"): BRIGHTNESS_SCHEMA,
         cv.Required("back_brightness"): BRIGHTNESS_SCHEMA,
         cv.Required("sections"): select.select_schema(
-            Halo2SectionSelect,
+            select.ApplySelect,
             entity_category=ENTITY_CATEGORY_CONFIG,
             icon="mdi:lamps",
         ),
         cv.Required("ultrasonic"): select.select_schema(
-            Halo2UltrasonicSelect,
+            select.ApplySelect,
             entity_category=ENTITY_CATEGORY_CONFIG,
             icon="mdi:motion-sensor",
         ),
@@ -153,20 +149,22 @@ async def to_code(config):
         )
         cg.add(var.set_brightness_number(brightness, section))
         cg.add(var.set_initial_brightness(section, config[key]["initial_value"]))
-    sections = await select.new_select(config["sections"], var, options=["Front", "Back", "Both"])
-    cg.add(var.set_section_select(sections))
-    ultrasonic = await select.new_select(
-        config["ultrasonic"], var,
-        options=["Disabled", "3 minutes", "5 minutes", "10 minutes", "15 minutes"],
+    selects = select.sub_selects(config, parent=var)
+    await selects(
+        "sections", var.set_section_select,
+        options=["Front", "Back", "Both"], apply="control_selection(index)",
     )
-    cg.add(var.set_ultrasonic_select(ultrasonic))
+    await selects(
+        "ultrasonic", var.set_ultrasonic_select,
+        options=["Disabled", "3 minutes", "5 minutes", "10 minutes", "15 minutes"],
+        apply="control_ultrasonic(index)",
+    )
     status = await text_sensor.new_text_sensor(config["radio_status"])
     cg.add(var.set_radio_status(status))
     if "radio_address_sensor" in config:
         address = await text_sensor.new_text_sensor(config["radio_address_sensor"])
         cg.add(var.set_radio_address_sensor(address))
-    if "discover_button" in config:
-        await button.new_button(config["discover_button"], var)
-    if "auto_button" in config:
-        await button.new_button(config["auto_button"], var)
+    buttons = button.sub_buttons(config, parent=var)
+    await buttons("discover_button", None, apply="start_discovery()")
+    await buttons("auto_button", None, apply="start_auto_brightness()")
     cg.add(var.set_processing_interval(config[CONF_UPDATE_INTERVAL]))

@@ -1,7 +1,7 @@
 esphome:
   name: screenbar-halo2
   friendly_name: ScreenBar
-  min_version: 2026.9.0
+  min_version: 2026.11.0
 
 external_components:
   - source:

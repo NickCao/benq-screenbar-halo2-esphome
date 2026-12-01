@@ -20,7 +20,7 @@ Native OTA requires encryption, inheriting `api.encryption.key`. There is no `ot
 
 ## Encrypted OTA migration
 
-Encrypted OTA requires ESPHome 2026.9.0 or newer. The Podman wrapper pins 2026.11.0. A USB install can enable encrypted OTA directly. After installation, both the firmware and uploader require encrypted native OTA transfers. See [ESPHome's OTA encryption documentation](https://esphome.io/components/ota/esphome/#encryption).
+The bridge requires ESPHome 2026.11.0 or newer. The Podman wrapper pins 2026.11.0. A USB install can enable encrypted OTA directly. After installation, both the firmware and uploader require encrypted native OTA transfers. See [ESPHome's OTA encryption documentation](https://esphome.io/components/ota/esphome/#encryption).
 
 An existing device running older, password-based firmware needs either that USB install or ESPHome's two-step network migration:
 

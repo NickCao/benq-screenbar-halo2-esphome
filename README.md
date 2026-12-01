@@ -14,7 +14,7 @@ The default device name is `screenbar-halo2`; rename it if deploying more than o
 
 ## Setup with Podman
 
-The commands below use Linux, Bash, and Podman. [`scripts/esphome`](scripts/esphome) runs **ESPHome 2026.11.0** and caches its tools under the ignored `.esphome/cache/` directory. ESPHome 2026.9.0 or newer is required for encrypted OTA. No host ESPHome installation is required.
+The commands below use Linux, Bash, and Podman. [`scripts/esphome`](scripts/esphome) runs **ESPHome 2026.11.0**, the minimum supported release for the bridge, and caches its tools under the ignored `.esphome/cache/` directory. No host ESPHome installation is required.
 
 ### 1. Configure credentials
 
@@ -43,8 +43,6 @@ To compile without flashing:
 ```bash
 ./scripts/esphome compile screenbar-halo2-lr1121.yaml
 ```
-
-To populate the SDR experiment's ESP-IDF 5.5.5 cache, set `ESPHOME_IMAGE=ghcr.io/esphome/esphome:2026.9.0` when running this compile command.
 
 ### 3. Add the bridge to Home Assistant
 

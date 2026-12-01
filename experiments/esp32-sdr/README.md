@@ -68,9 +68,25 @@ and captured logs are ignored; edit the sources in this directory instead.
 
 The build wrapper uses an activated ESP-IDF environment when `IDF_PATH` is set.
 Otherwise it reuses this repository's existing **ESP-IDF 5.5.5** cache through
-the ESPHome 2026.9.0 Podman image. Populate that cache using the main project's
-build instructions, or activate a separate ESP-IDF 5.5.5 installation. The
-upstream project's SDK pin is a newer 6.2 development revision; this
+the ESPHome 2026.9.0 Podman image. For a clean cache, compile a minimal
+ESP32-S3 profile from the repository root before running `idf build`.
+
+```sh
+mkdir -p .esphome/sdr-sdk
+cat > .esphome/sdr-sdk/esp32-s3.yaml <<'YAML'
+esphome:
+  name: sdr-sdk
+esp32:
+  variant: esp32s3
+  framework:
+    type: esp-idf
+    version: 5.5.5
+YAML
+ESPHOME_IMAGE=ghcr.io/esphome/esphome:2026.9.0 \
+  ./scripts/esphome compile .esphome/sdr-sdk/esp32-s3.yaml
+```
+
+The upstream project's SDK pin is a newer 6.2 development revision; this
 experiment records that distinction in its provenance instead of claiming
 to reproduce upstream's SDK build.
 

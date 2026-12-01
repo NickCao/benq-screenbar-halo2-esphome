@@ -13,8 +13,5 @@ class Select {
   }
   std::optional<size_t> state;
   size_t publication_count{0};
-
- protected:
-  virtual void control(size_t index) = 0;
 };
 }  // namespace esphome::select
